@@ -2,6 +2,7 @@
 param([string]$Game = 'C:\Games\GTA6.Xbox.v1.0.2.1')
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
+if (-not (Test-Path (Join-Path $Root 'vodka.exe'))) { Write-Host 'Put vodka.exe from the Release next to this script first.'; exit 3 }
 $running = Get-Process -Name larp, vodka -ErrorAction SilentlyContinue
 if ($running) { Write-Host 'ABORT: close the game first, then rerun. Prepare is resumable (Ctrl+C safe).'; exit 2 }
 $freeGiB = [math]::Round(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB), 2)

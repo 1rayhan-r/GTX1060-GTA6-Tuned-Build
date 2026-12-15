@@ -8,6 +8,8 @@ $running = Get-Process -Name larp,vodka -ErrorAction SilentlyContinue
 if ($running) { Write-Host 'ABORT: runtime already running'; exit 2 }
 $cacheDir = Join-Path $Root 'cache'
 if (@(Get-ChildItem $cacheDir -Recurse -File -ErrorAction SilentlyContinue).Count -eq 0) { Write-Host 'ABORT: cache empty - run .\Prepare-GTX1060.ps1 first (one-time, 20-45 min).'; exit 3 }
+if (-not (Test-Path (Join-Path $Root 'fsr\amd_fidelityfx_upscaler_dx12.dll'))) { Write-Host 'ABORT: FSR upscaler DLL missing - re-clone the repo (fsr folder).'; exit 3 }
+if (-not (Test-Path (Join-Path $Root 'profile\7952987A\settings.ini'))) { Write-Host 'ABORT: tuned profile missing - re-clone the repo (profile folder).'; exit 3 }
 $RunId = Get-Date -Format 'yyyyMMdd-HHmmss'
 $PsExe = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
 $profileDir = Join-Path $Root 'profile'

@@ -36,3 +36,21 @@ Unofficial community tuning for the PascalVODKA fork of VODKA. Base projects:
 - GTX 10 support pack: https://github.com/cicicitroen/pascal-gtx10
 
 The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR1659, a pre-send limiter (cap128) and the scratch-twin upload optimization applied. Follow the upstream licenses (see included AMD FidelityFX license for the FSR DLLs). Not affiliated with Rockstar, Take-Two, Microsoft, NVIDIA or AMD.
+
+## Requirements
+
+- Windows 10/11 (64-bit), GTX 10-series card with 6 GB VRAM (tuned and tested on a GTX 1060 6GB, driver 582.78), 16 GB RAM recommended.
+- Your own copy of the game (this repo contains no game files).
+- ~5 GB free disk for the locally generated shader cache. An SSD for the cache/run folder is strongly recommended; the one-time prepare takes 20-45 minutes.
+
+## Troubleshooting
+
+- `ABORT: cache empty` - run `.\Prepare-GTX1060.ps1` once, then launch again.
+- `ABORT: runtime already running` - close the existing game instance first (double-launch is blocked to protect your saves).
+- Logs are written to `logs\run-<timestamp>.stderr.log` next to the launcher; the monitor writes telemetry CSVs there too. Settings messages in the log (e.g. ignored ini values) show exactly what was applied.
+- Fresh profile: saves are created under `profile\7952987A\saves` - back that folder up before changing settings.
+
+## Source notes
+
+- This repo packages the tuned profile, launcher and a release binary; the full source lives in the upstream projects linked above. Custom changes in the shipped exe, on top of PascalVODKA 0.7.8-presenterfix + PR1659: a pre-send list limiter (cap128) and the scratch-twin upload optimization.
+- Measured-and-rejected experiments are intentionally **not** in this build: compaction-skip candidates, pager yield-not-park, Gather-31 shader replacements, and all frame-generation variants (slower on GTX 1060).
