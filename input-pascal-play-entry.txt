@@ -1,0 +1,4 @@
+# PF play entry: A presses during loading only (world ~90s), then free for physical pad
+20s press A 1200
+40s press A 1200
+60s press A 1200
