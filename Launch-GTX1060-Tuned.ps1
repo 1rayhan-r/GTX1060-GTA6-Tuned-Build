@@ -10,11 +10,15 @@ $cacheDir = Join-Path $Root 'cache'
 if (@(Get-ChildItem $cacheDir -Recurse -File -ErrorAction SilentlyContinue).Count -eq 0) { Write-Host 'ABORT: cache empty - run .\Prepare-GTX1060.ps1 first (one-time, 20-45 min).'; exit 3 }
 if (-not (Test-Path (Join-Path $Root 'fsr\amd_fidelityfx_upscaler_dx12.dll'))) { Write-Host 'ABORT: FSR upscaler DLL missing - re-clone the repo (fsr folder).'; exit 3 }
 if (-not (Test-Path (Join-Path $Root 'profile\7952987A\settings.ini'))) { Write-Host 'ABORT: tuned profile missing - re-clone the repo (profile folder).'; exit 3 }
+if (-not (Test-Path (Join-Path $Root 'ambient-live.txt'))) { Write-Host 'ABORT: ambient-live.txt missing - re-clone the repo.'; exit 3 }
+if (-not (Test-Path (Join-Path $Root 'input-pascal-play-entry.txt'))) { Write-Host 'ABORT: entry input script missing - re-clone the repo.'; exit 3 }
+if (@(Get-ChildItem (Join-Path $Root 'shader-replace') -File -ErrorAction SilentlyContinue).Count -eq 0) { Write-Host 'ABORT: shader-replace folder missing/empty - re-clone the repo.'; exit 3 }
 $RunId = Get-Date -Format 'yyyyMMdd-HHmmss'
 $PsExe = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
 $profileDir = Join-Path $Root 'profile'
 New-Item -ItemType Directory -Force -Path (Join-Path $profileDir '7952987A\saves'),(Join-Path $profileDir '7952987A\storage'),(Join-Path $profileDir '7952987A\temp'),(Join-Path $Root 'logs') | Out-Null
-$freeIdle = 'C:\GTX1060-Run\scripts\Free-IdleBeforeRun.ps1'
+$freeIdle = Join-Path $Root 'scripts\Free-IdleBeforeRun.ps1'
+if (-not (Test-Path $freeIdle)) { $freeIdle = 'C:\GTX1060-Run\scripts\Free-IdleBeforeRun.ps1' }
 if (Test-Path $freeIdle) { & $PsExe -NoProfile -ExecutionPolicy Bypass -File $freeIdle | Out-Null }
 $env:LARP_CACHE_DIR = $cacheDir
 $env:LARP_DATA_DIR = $profileDir

@@ -6,7 +6,7 @@ The best measured configuration for running this game on an **NVIDIA GTX 1060 6 
 
 You need your own copy of the game. This repo contains no game files.
 
-1. Download `vodka.exe` from the [v1.0.0 release](releases) and place it in this folder (SHA256 `3453F7086BDFEADD44015C265790CA40800C60CCBEEC38B247B465AAD7D0D94A`).
+1. Download `vodka.exe` from the [v1.0.0-3453F708 release](releases) and place it in this folder (SHA256 `3453F7086BDFEADD44015C265790CA40800C60CCBEEC38B247B465AAD7D0D94A`).
 2. One-time shader cache build (20-45 min): `powershell -ExecutionPolicy Bypass -File .\Prepare-GTX1060.ps1` (pass `-Game <folder>` if your game is not in `C:\Games\GTA6.Xbox.v1.0.2.1`).
 3. Play: `powershell -ExecutionPolicy Bypass -File .\Launch-GTX1060-Tuned.ps1` (pass `-GameExe <path>` if needed).
 
@@ -19,7 +19,7 @@ The launcher frees idle resources first, applies the tuned profile below, and st
 | Stationary lot (matched draws band) | ~18.5 FPS | **23.1 FPS** |
 | Live play (trailer/yard, on foot) | - | ~20-27 FPS |
 
-Zero GPU device removals across ~5.5 h of cap128 testing.
+Zero GPU device removals across ~5.5 h of cap128 testing. "Stock" = the same exe with its default profile at 100% traffic in the matched lot scene; figures are matched-scene medians (draws 4500-5500 band).
 
 **Performance expectations:** measured with MSI Afterburner +153 MHz core / +301 MHz memory at fan 100%, on a 6-core/12-thread AVX2 CPU with 16 GB RAM and an SSD-resident cache. Expect similar results only with comparable CPU, RAM, storage speed and a clean background load; a stock-clocked card will be somewhat lower, and a weaker CPU or HDD cache will hitch more. Stronger GPUs will generally exceed these numbers, but this profile is tuned specifically for 6 GB VRAM - on larger cards, raise `--card-budget`/`--stream-budget` and resolution for more headroom. Graphics are deliberately low-end (720p FSR, low LODs) while keeping real shadows, NPCs, vehicles and water reflections.
 
@@ -50,7 +50,7 @@ Runtime (launcher): 720p borderless, FSR on / FG off / Reflex off, far shadow-me
 Unofficial community tuning for the PascalVODKA fork of VODKA. Base projects:
 
 - PascalVODKA: https://github.com/CheatoOfficial/pascalvodka
-- VODKA / Larp upstream: https://github.com/larpcity/larp and https://github.com/skuza-oss/vodka
+- VODKA upstream: https://github.com/skuza-oss/vodka
 - GTX 10 support pack: https://github.com/cicicitroen/pascal-gtx10
 
 The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR1659, a pre-send limiter (cap128) and the scratch-twin upload optimization applied. Follow the upstream licenses (see included AMD FidelityFX license for the FSR DLLs). Not affiliated with Rockstar, Take-Two, Microsoft, NVIDIA or AMD.
@@ -80,12 +80,13 @@ The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR165
 | `vodka.exe` (Release asset, not in git) | The tuned build itself - verify with `SHA256SUMS.txt` |
 | `Launch-GTX1060-Tuned.ps1` | One-click launcher (frees idle resources, applies the profile, blocks double-launch) |
 | `Prepare-GTX1060.ps1` | One-time shader cache build (20-45 min, ~5 GB) |
-| `profile/7952987A/settings.ini` | Tuned graphics profile (89 options) |
+| `profile/7952987A/settings.ini` | Tuned graphics profile (93 settings) |
 | `ambient-live.txt` | Ambient tuning + 34-hash tree skip list |
 | `shader-replace/` | 168 shader replacement files used by this profile |
 | `fsr/` | AMD FidelityFX upscaler/loader DLLs (frame generation is off; DLL included for completeness) |
-| `Monitor-PascalVODKA-Run.ps1` | Optional telemetry logger (CSV in `logs/`, never kills the game) |
-| `input-pascal-play-entry.txt` | Entry input script used by the launcher |
+| `Monitor-PascalVODKA-Run.ps1` | Telemetry logger, auto-started by the launcher if present (CSV in `logs/`, never kills the game; needs `nvidia-smi` on PATH) |
+| `scripts/Free-IdleBeforeRun.ps1` | Idle-resource cleanup run by the launcher before each launch (closes common idle apps; never touches the game, Defender, or this repo's tools) |
+| `input-pascal-play-entry.txt` | Entry input script used by the launcher (presses A during loading to enter the game; safe to remove if you prefer manual input) |
 | `CHANGELOG.md` | Version history and rejected experiments |
 
 ## Verify your download
