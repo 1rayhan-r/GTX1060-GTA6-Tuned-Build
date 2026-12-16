@@ -85,6 +85,7 @@ The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR165
 | `shader-replace/` | 168 shader replacement files used by this profile |
 | `fsr/` | AMD FidelityFX upscaler/loader DLLs (frame generation is off; DLL included for completeness) |
 | `Monitor-PascalVODKA-Run.ps1` | Telemetry logger, auto-started by the launcher if present (CSV in `logs/`, never kills the game; needs `nvidia-smi` on PATH) |
+| `bindings.ini` | Layer input bindings (F10 -> Controls in game; shipped file is the PascalVODKA default) |
 | `scripts/Free-IdleBeforeRun.ps1` | Idle-resource cleanup run by the launcher before each launch (closes common idle apps; never touches the game, Defender, or this repo's tools) |
 | `input-pascal-play-entry.txt` | Entry input script used by the launcher (presses A during loading to enter the game; safe to remove if you prefer manual input) |
 | `CHANGELOG.md` | Version history and rejected experiments |
@@ -102,4 +103,5 @@ The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR165
 - The image is soft by design: internal render is 640x368 upscaled to 720p for FPS. Sharpening is 0 to avoid sparkle; do not enable frame generation on GP106.
 - Free RAM dips below 1 GB during the load ramp even on a clean system - close other apps before playing (the launcher can auto-free common idle apps if `C:\GTX1060-Run\scripts\Free-IdleBeforeRun.ps1` exists).
 - Exposure uses only the title's discrete steps (-0.75 here); arbitrary values are silently ignored by the game.
+- PresentMon measurement (2026-12-15) shows the 720p backbuffer presents as 100% Composed Flip with tearing inactive on a 1080p/179Hz display, despite the tearing flag in logs. A 1080p-backbuffer test is queued behind that finding; expected FPS effect is small and currently unproven.
 
