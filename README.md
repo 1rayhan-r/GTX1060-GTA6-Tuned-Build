@@ -19,7 +19,9 @@ The launcher frees idle resources first, applies the tuned profile below, and st
 | Stationary lot (matched draws band) | ~18.5 FPS | **23.1 FPS** |
 | Live play (trailer/yard, on foot) | - | ~20-27 FPS |
 
-Zero GPU device removals across ~5.5 h of cap128 testing. Graphics are deliberately low-end (720p FSR, low LODs) while keeping real shadows, NPCs, vehicles and water reflections.
+Zero GPU device removals across ~5.5 h of cap128 testing.
+
+**Performance expectations:** measured with MSI Afterburner +153 MHz core / +301 MHz memory at fan 100%, on a 6-core/12-thread AVX2 CPU with 16 GB RAM and an SSD-resident cache. Expect similar results only with comparable CPU, RAM, storage speed and a clean background load; a stock-clocked card will be somewhat lower, and a weaker CPU or HDD cache will hitch more. Stronger GPUs will generally exceed these numbers, but this profile is tuned specifically for 6 GB VRAM - on larger cards, raise `--card-budget`/`--stream-budget` and resolution for more headroom. Graphics are deliberately low-end (720p FSR, low LODs) while keeping real shadows, NPCs, vehicles and water reflections.
 
 ## Tuned profile
 
