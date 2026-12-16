@@ -54,3 +54,33 @@ The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR165
 
 - This repo packages the tuned profile, launcher and a release binary; the full source lives in the upstream projects linked above. Custom changes in the shipped exe, on top of PascalVODKA 0.7.8-presenterfix + PR1659: a pre-send list limiter (cap128) and the scratch-twin upload optimization.
 - Measured-and-rejected experiments are intentionally **not** in this build: compaction-skip candidates, pager yield-not-park, Gather-31 shader replacements, and all frame-generation variants (slower on GTX 1060).
+
+## What is in this repo
+
+| Path | What it is |
+|---|---|
+| `vodka.exe` (Release asset, not in git) | The tuned build itself - verify with `SHA256SUMS.txt` |
+| `Launch-GTX1060-Tuned.ps1` | One-click launcher (frees idle resources, applies the profile, blocks double-launch) |
+| `Prepare-GTX1060.ps1` | One-time shader cache build (20-45 min, ~5 GB) |
+| `profile/7952987A/settings.ini` | Tuned graphics profile (89 options) |
+| `ambient-live.txt` | Ambient tuning + 34-hash tree skip list |
+| `shader-replace/` | 168 shader replacement files used by this profile |
+| `fsr/` | AMD FidelityFX upscaler/loader DLLs (frame generation is off; DLL included for completeness) |
+| `Monitor-PascalVODKA-Run.ps1` | Optional telemetry logger (CSV in `logs/`, never kills the game) |
+| `input-pascal-play-entry.txt` | Entry input script used by the launcher |
+| `CHANGELOG.md` | Version history and rejected experiments |
+
+## Verify your download
+
+```powershell
+(Get-FileHash .\vodka.exe -Algorithm SHA256).Hash
+# must match the line in SHA256SUMS.txt: 3453F7086BDFEADD44015C265790CA40800C60CCBEEC38B247B465AAD7D0D94A
+```
+
+## Known issues on GTX 10-series 6 GB
+
+- Long sessions can decay (memory thinning at level 2, occasional 500 ms+ hitch spikes, RAM pressure). If it gets bad, restart the game - a fresh process restores performance.
+- The image is soft by design: internal render is 640x368 upscaled to 720p for FPS. Sharpening is 0 to avoid sparkle; do not enable frame generation on GP106.
+- Free RAM dips below 1 GB during the load ramp even on a clean system - close other apps before playing (the launcher can auto-free common idle apps if `C:\GTX1060-Run\scripts\Free-IdleBeforeRun.ps1` exists).
+- Exposure uses only the title's discrete steps (-0.75 here); arbitrary values are silently ignored by the game.
+
