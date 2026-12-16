@@ -23,6 +23,22 @@ Zero GPU device removals across ~5.5 h of cap128 testing.
 
 **Performance expectations:** measured with MSI Afterburner +153 MHz core / +301 MHz memory at fan 100%, on a 6-core/12-thread AVX2 CPU with 16 GB RAM and an SSD-resident cache. Expect similar results only with comparable CPU, RAM, storage speed and a clean background load; a stock-clocked card will be somewhat lower, and a weaker CPU or HDD cache will hitch more. Stronger GPUs will generally exceed these numbers, but this profile is tuned specifically for 6 GB VRAM - on larger cards, raise `--card-budget`/`--stream-budget` and resolution for more headroom. Graphics are deliberately low-end (720p FSR, low LODs) while keeping real shadows, NPCs, vehicles and water reflections.
 
+## Gallery
+
+In-game captures on a **GTX 1060 6 GB** running this tuned profile (720p borderless, FSR Performance, low LODs with real shadows, NPCs, vehicles and water reflections). All frames are live gameplay - no title, menu or poster art. The image is deliberately soft: the game renders internally at low resolution and upscales. The two daylight frames still show the small performance overlay from the capture session in the top-left corner.
+
+![Deck overlooking the water](docs/gallery/01-deck-overlooking-water.png)
+*Daytime on the trailer deck, looking out over the water - in-game capture at the tuned profile.*
+
+![Yard with a boat on stands](docs/gallery/02-yard-boat-on-stands.png)
+*The yard behind the trailer house, boat hauled out on stands - in-game capture at the tuned profile.*
+
+![Red pickup at a gas station at night](docs/gallery/03-red-pickup-gas-station-night.png)
+*Red pickup at the gas station at night - in-game capture at the tuned profile (no overlay).*
+
+![Stilt house at night with a pickup parked underneath](docs/gallery/04-stilt-house-trailer-night.png)
+*Stilt trailer house at night, pickup parked underneath - in-game capture at the tuned profile.*
+
 ## Tuned profile
 
 Graphics (`profile/7952987A/settings.ini`): LOD scale 0.25, grass LOD 0.25, minimum texture LOD scales, decoration shift 3, all qualities low, RT shadows low, manual mip bias 0.5, small-cull threshold 2, FSR Performance, sharpening 0, exposure -0.75, TAA/motion blur off, frame generation off.
