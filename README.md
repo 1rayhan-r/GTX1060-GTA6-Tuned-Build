@@ -59,7 +59,7 @@ The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR165
 
 - Windows 10/11 (64-bit), GTX 10-series card with 6 GB VRAM (tuned and tested on a GTX 1060 6GB, driver 582.78), 16 GB RAM recommended.
 - Your own copy of the game (this repo contains no game files).
-- ~5 GB free disk for the locally generated shader cache. An SSD for the cache/run folder is strongly recommended; the one-time prepare takes 20-45 minutes.
+- At least ~40 GB free disk on the cache drive beyond the game/OS/pagefile (the game itself is ~209 GB; generated caches grow to ~5-10 GB and are not auto-pruned). The launcher caps the dstorage store at 4 GB (`LARP_DSTORAGE_CACHE_GB=4`). An SSD for the cache/run folder is strongly recommended; the one-time prepare takes 20-45 minutes.
 
 ## Troubleshooting
 
