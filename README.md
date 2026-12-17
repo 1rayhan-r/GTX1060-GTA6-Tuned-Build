@@ -6,7 +6,7 @@ The best measured configuration for running this game on an **NVIDIA GTX 1060 6 
 
 You need your own copy of the game. This repo contains no game files.
 
-1. Download `vodka.exe` from the [v1.0.0-3453F708 release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.0.0-3453F708) and place it in this folder (SHA256 `3453F7086BDFEADD44015C265790CA40800C60CCBEEC38B247B465AAD7D0D94A`).
+1. Download `vodka.exe` from the [v1.1.0-D5D62267 release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.1.0-D5D62267) and place it in this folder (SHA256 `D5D6226745E9AFD88FCCA7B5A81B0B6C21203AC891937A609FFE34566EB59E6A`).
 2. One-time shader cache build (20-45 min): `powershell -ExecutionPolicy Bypass -File .\Prepare-GTX1060.ps1` (pass `-Game <folder>` if your game is not in `C:\Games\GTA6.Xbox.v1.0.2.1`).
 3. Play: `powershell -ExecutionPolicy Bypass -File .\Launch-GTX1060-Tuned.ps1` (pass `-GameExe <path>` if needed).
 
@@ -94,7 +94,7 @@ The shipped `vodka.exe` is the PascalVODKA 0.7.8-presenterfix lineage with PR165
 
 ```powershell
 (Get-FileHash .\vodka.exe -Algorithm SHA256).Hash
-# must match the line in SHA256SUMS.txt: 3453F7086BDFEADD44015C265790CA40800C60CCBEEC38B247B465AAD7D0D94A
+# must match the line in SHA256SUMS.txt: D5D6226745E9AFD88FCCA7B5A81B0B6C21203AC891937A609FFE34566EB59E6A
 ```
 
 ## Known issues on GTX 10-series 6 GB

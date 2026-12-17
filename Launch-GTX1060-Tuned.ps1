@@ -47,6 +47,11 @@ $env:LARP_LOG = 'info'
 $env:LARP_INPUT_SCRIPT = Join-Path $Root 'input-pascal-play-entry.txt'
 foreach ($v in 'LARP_CAPTURE','LARP_CAPTURE_WORLD','LARP_CAPTURE_WORLD_EVERY','LARP_CAPTURE_SCENE','LARP_CAPTURE_FRAMES','LARP_CAPTURE_FULLRES') { Remove-Item ('Env:' + $v) -ErrorAction SilentlyContinue }
 $env:LARP_TRAFFIC_DENSITY = '0.25'
+$env:LARP_REFUSAL_PARK = '1'
+$env:LARP_INPUT_POLL_MS = '8'
+Remove-Item Env:LARP_PIECES_RECYCLE -ErrorAction SilentlyContinue
+Remove-Item Env:LARP_FLIGHT_CAP -ErrorAction SilentlyContinue
+Remove-Item Env:LARP_FLIGHT_SWEEP_ASYNC -ErrorAction SilentlyContinue
 $env:LARP_DSTORAGE_CACHE_GB = '4'
 $env:LARP_SCRATCH_ON_CARD = '1'
 $env:LARP_LATE_MOST = '128'

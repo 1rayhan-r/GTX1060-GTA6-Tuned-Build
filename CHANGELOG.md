@@ -1,6 +1,12 @@
 # Changelog
 
-## Unreleased - tested since v1.0.0, nothing adopted yet
+## v1.1.0-D5D62267 (2026-12-17) - thinning step-down + async logging adopted
+
+- Exe `D5D6226745E9AFD88FCCA7B5A81B0B6C21203AC891937A609FFE34566EB59E6A`: diagnostic build (thinning step-down #6865 parts 2+3, snapshot-only intervals logging, prep-measurement #6872) on the 3453F708 base. Pager-yield pinned OFF via `LARP_REFUSAL_PARK=1`; recycle/flights/poll features present but env-off by default in this launcher.
+- Evidence (720s LONG drive): intervals burst stall eliminated from present thread (max 9.3 ms on logger thread vs 37.4 ms before), thinning levels step back down (level 1 seen after level 2), no_room 1,606 at 720s, zero device removals/order violations.
+- First launch with this exe retranslates shaders for the new identity (several minutes of loading/hitches is normal).
+
+## Unreleased - tested since v1.0.0, nothing else adopted yet
 
 - PascalVODKA v0.9.0 (upstream latest): measured worse on GTX 1060 6GB (early prep 17.2 ms vs 12.6 ms, thins to level 4); not adopted.
 - Compaction-skip, pager yield-not-park, FSR Balanced, kept-mips 64: all matched-A/B tested on the GTX 1060 and rejected (see commit history / docs in repo issues).
