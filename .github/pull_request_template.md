@@ -1,7 +1,3 @@
-<!--
-Proposed destination: .github/pull_request_template.md (staged draft in fps-round33/repoqa, not yet in repo).
--->
-
 ## What this PR changes
 <!-- One paragraph. Link related issues. Say explicitly if it touches scripts, profile, docs, or the release binary. -->
 

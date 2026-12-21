@@ -1,6 +1,10 @@
-# Pre-run idle-resource freeing for GTX1060 runs. Safe list only: gracefully closes idle user apps.
-# NEVER touches: Orca, Codex, OpenCode, cua-driver, Defender (MsMpEng), System, explorer, or the game runtime (larp/vodka).
-param([switch]$WhatIfOnly)
+# Pre-run idle-resource freeing for GTX1060 runs. Safe list only: asks windowed user apps to close gracefully (CloseMainWindow).
+# It never force-kills anything and NEVER touches Orca, Codex, OpenCode, cua-driver, Defender (MsMpEng), System, explorer, or the game runtime (larp/vodka).
+# Preview without closing anything: powershell -ExecutionPolicy Bypass -File .\scripts\Free-IdleBeforeRun.ps1 -WhatIfOnly
+param(
+    [switch]$WhatIfOnly,
+    [string[]]$Names = @('chrome','steam','Discord','Medal','RazerCortex','ArmouryCrate')
+)
 $ErrorActionPreference = 'Continue'
 $ts = Get-Date -Format 'yyyyMMdd-HHmmss'
 $logDir = Join-Path $PSScriptRoot '..\logs'
@@ -17,16 +21,19 @@ function Snapshot($label) {
 }
 Write-Output '=== BEFORE ==='
 $before = Snapshot 'before'
-@('chrome','Medal','RazerCortex','ArmouryCrate') | Out-Null
 $closed = @()
-foreach ($name in @('chrome','steam','Discord','Medal','RazerCortex','ArmouryCrate')) {
-  $allChrome = Get-Process -Name $name -ErrorAction SilentlyContinue
-  Write-Host ('chrome_processes=' + @($allChrome).Count)
-  $allChrome | Select-Object Id, MainWindowHandle, MainWindowTitle | Format-Table -AutoSize | Out-String | Write-Host
-  $procs = $allChrome | Where-Object { $_.MainWindowHandle -ne 0 }
+foreach ($name in $Names) {
+  $all = @(Get-Process -Name $name -ErrorAction SilentlyContinue)
+  Write-Host ($name + '_processes=' + $all.Count)
+  $all | Select-Object Id, MainWindowHandle, MainWindowTitle | Format-Table -AutoSize | Out-String | Write-Host
+  $procs = @($all | Where-Object { $_.MainWindowHandle -ne 0 })
   foreach ($p in $procs) {
-    Write-Host ('graceful close (CloseMainWindow) ' + $name + ' pid=' + $p.Id + ' handle=' + $p.MainWindowHandle + ' title=' + $p.MainWindowTitle + ' WhatIfOnly=' + [bool]$WhatIfOnly)
-    if (-not $WhatIfOnly) { [void]$p.CloseMainWindow(); $closed += $name }
+    $requested = $false
+    if (-not $WhatIfOnly) {
+      try { $requested = [bool]$p.CloseMainWindow() } catch { $requested = $false }
+    }
+    Write-Host ('graceful close (CloseMainWindow) ' + $name + ' pid=' + $p.Id + ' handle=' + $p.MainWindowHandle + ' title=' + $p.MainWindowTitle + ' WhatIfOnly=' + [bool]$WhatIfOnly + ' requested=' + $requested)
+    if ($requested) { $closed += $name }
   }
 }
 if ($closed.Count -gt 0) { Start-Sleep -Seconds 6 }

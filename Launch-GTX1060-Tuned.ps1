@@ -1,25 +1,53 @@
-# GTX1060 tuned launcher (best measured profile, exe 3453F708 lineage)
-param([string]$GameExe = 'C:\Games\GTA6.Xbox.v1.0.2.1\game_scarlett_master.exe')
+# GTX1060 tuned launcher (v1.1.0-D5D62267 build; 3453F708 profile lineage)
+param(
+    [string]$GameExe = 'C:\Games\GTA6.Xbox.v1.0.2.1\game_scarlett_master.exe',
+    [switch]$SkipHashCheck,
+    [switch]$SkipFreeIdle,
+    [switch]$CheckOnly
+)
 $ErrorActionPreference = 'Stop'
 $Root = $PSScriptRoot
-if (-not (Test-Path (Join-Path $Root 'vodka.exe'))) { Write-Host 'Put vodka.exe from the Release next to this script first.'; exit 3 }
-if (-not (Test-Path $GameExe)) { Write-Host ('Game exe not found: ' + $GameExe + ' Pass -GameExe <path>.'); exit 3 }
+$exePath = Join-Path $Root 'vodka.exe'
+if (-not (Test-Path -LiteralPath $exePath -PathType Leaf)) { Write-Host 'Put vodka.exe from the Release next to this script first.'; exit 3 }
+if (-not (Test-Path -LiteralPath $GameExe -PathType Leaf)) { Write-Host ('Game exe not found: ' + $GameExe + ' Pass -GameExe <path>.'); exit 3 }
 $running = Get-Process -Name larp,vodka -ErrorAction SilentlyContinue
 if ($running) { Write-Host 'ABORT: runtime already running'; exit 2 }
+if (-not $SkipHashCheck) {
+    $sumsPath = Join-Path $Root 'SHA256SUMS.txt'
+    if (-not (Test-Path -LiteralPath $sumsPath -PathType Leaf)) { Write-Host 'ABORT: SHA256SUMS.txt missing - re-clone the repo or pass -SkipHashCheck.'; exit 3 }
+    $expected = $null
+    foreach ($line in Get-Content -LiteralPath $sumsPath) {
+        if ($line -match '^\s*([0-9A-Fa-f]{64})\s+\*?vodka\.exe\s*$') { $expected = $Matches[1]; break }
+    }
+    if (-not $expected) { Write-Host 'ABORT: SHA256SUMS.txt has no vodka.exe entry - re-clone the repo or pass -SkipHashCheck.'; exit 3 }
+    $actual = (Get-FileHash -LiteralPath $exePath -Algorithm SHA256).Hash
+    if ($actual -ine $expected) {
+        Write-Host ('ABORT: vodka.exe SHA256 mismatch. expected ' + $expected.ToUpperInvariant() + ' got ' + $actual)
+        Write-Host 'Use the vodka.exe from the v1.1.0-D5D62267 release, or pass -SkipHashCheck for another build.'
+        exit 3
+    }
+}
 $cacheDir = Join-Path $Root 'cache'
 if (@(Get-ChildItem $cacheDir -Recurse -File -ErrorAction SilentlyContinue).Count -eq 0) { Write-Host 'ABORT: cache empty - run .\Prepare-GTX1060.ps1 first (one-time, 20-45 min).'; exit 3 }
-if (-not (Test-Path (Join-Path $Root 'fsr\amd_fidelityfx_upscaler_dx12.dll'))) { Write-Host 'ABORT: FSR upscaler DLL missing - re-clone the repo (fsr folder).'; exit 3 }
-if (-not (Test-Path (Join-Path $Root 'profile\7952987A\settings.ini'))) { Write-Host 'ABORT: tuned profile missing - re-clone the repo (profile folder).'; exit 3 }
-if (-not (Test-Path (Join-Path $Root 'ambient-live.txt'))) { Write-Host 'ABORT: ambient-live.txt missing - re-clone the repo.'; exit 3 }
-if (-not (Test-Path (Join-Path $Root 'input-pascal-play-entry.txt'))) { Write-Host 'ABORT: entry input script missing - re-clone the repo.'; exit 3 }
+foreach ($dll in @('amd_fidelityfx_upscaler_dx12.dll','amd_fidelityfx_loader_dx12.dll')) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Root ('fsr\' + $dll)) -PathType Leaf)) { Write-Host ('ABORT: FSR DLL missing (' + $dll + ') - re-clone the repo (fsr folder).'); exit 3 }
+}
+if (-not (Test-Path -LiteralPath (Join-Path $Root 'profile\7952987A\settings.ini') -PathType Leaf)) { Write-Host 'ABORT: tuned profile missing - re-clone the repo (profile folder).'; exit 3 }
+if (-not (Test-Path -LiteralPath (Join-Path $Root 'ambient-live.txt') -PathType Leaf)) { Write-Host 'ABORT: ambient-live.txt missing - re-clone the repo.'; exit 3 }
+if (-not (Test-Path -LiteralPath (Join-Path $Root 'input-pascal-play-entry.txt') -PathType Leaf)) { Write-Host 'ABORT: entry input script missing - re-clone the repo.'; exit 3 }
 if (@(Get-ChildItem (Join-Path $Root 'shader-replace') -File -ErrorAction SilentlyContinue).Count -eq 0) { Write-Host 'ABORT: shader-replace folder missing/empty - re-clone the repo.'; exit 3 }
+if ($CheckOnly) { Write-Host 'Preflight OK (check-only: no game launch).'; exit 0 }
 $RunId = Get-Date -Format 'yyyyMMdd-HHmmss'
 $PsExe = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
 $profileDir = Join-Path $Root 'profile'
 New-Item -ItemType Directory -Force -Path (Join-Path $profileDir '7952987A\saves'),(Join-Path $profileDir '7952987A\storage'),(Join-Path $profileDir '7952987A\temp'),(Join-Path $Root 'logs') | Out-Null
-$freeIdle = Join-Path $Root 'scripts\Free-IdleBeforeRun.ps1'
-if (-not (Test-Path $freeIdle)) { $freeIdle = 'C:\GTX1060-Run\scripts\Free-IdleBeforeRun.ps1' }
-if (Test-Path $freeIdle) { & $PsExe -NoProfile -ExecutionPolicy Bypass -File $freeIdle | Out-Null }
+if (-not $SkipFreeIdle) {
+    $freeIdle = Join-Path $Root 'scripts\Free-IdleBeforeRun.ps1'
+    if (Test-Path -LiteralPath $freeIdle -PathType Leaf) {
+        Write-Host 'Freeing idle resources (pass -SkipFreeIdle to skip)...'
+        & $PsExe -NoProfile -ExecutionPolicy Bypass -File $freeIdle | Out-Null
+    }
+}
 $env:LARP_CACHE_DIR = $cacheDir
 $env:LARP_DATA_DIR = $profileDir
 $env:LARP_FSR_PATH = Join-Path $Root 'fsr'
@@ -61,8 +89,8 @@ $env:LARP_UPLOAD_HEAP_RETAIN = '0'
 $runningAgain = Get-Process -Name larp,vodka -ErrorAction SilentlyContinue
 if ($runningAgain) { Add-Content -Path (Join-Path $Root 'logs\launch-abort.log') -Value ((Get-Date -Format 'yyyy-MM-dd HH:mm:ss') + ' ABORT recheck: runtime already running'); exit 2 }
 $argList = @('run', ('"' + $GameExe + '"'), '--execute', '--console', 'series-s', '--stream-budget', '2100', '--card-budget', '4608', '--')
-$p = Start-Process (Join-Path $Root 'vodka.exe') -ArgumentList $argList -WorkingDirectory $Root -PassThru -RedirectStandardOutput (Join-Path $Root ('logs\run-' + $RunId + '.stdout.log')) -RedirectStandardError (Join-Path $Root ('logs\run-' + $RunId + '.stderr.log'))
+$p = Start-Process $exePath -ArgumentList $argList -WorkingDirectory $Root -PassThru -RedirectStandardOutput (Join-Path $Root ('logs\run-' + $RunId + '.stdout.log')) -RedirectStandardError (Join-Path $Root ('logs\run-' + $RunId + '.stderr.log'))
 Write-Host ('PASCAL078_PID=' + $p.Id)
 Write-Host ('RUN_ID=' + $RunId)
 $monitor = Join-Path $Root 'Monitor-PascalVODKA-Run.ps1'
-if (Test-Path $monitor) { Start-Process $PsExe -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $monitor, '-ProcessId', $p.Id, '-TelemetryMilliseconds', '1000' }
+if (Test-Path -LiteralPath $monitor -PathType Leaf) { Start-Process $PsExe -WindowStyle Hidden -ArgumentList '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File', $monitor, '-ProcessId', $p.Id, '-TelemetryMilliseconds', '1000' }

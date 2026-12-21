@@ -7,9 +7,8 @@ assignees: []
 ---
 
 <!--
-Proposed destination: .github/ISSUE_TEMPLATE/bug_report.md (staged draft in fps-round33/repoqa, not yet in repo).
 For a performance report, still use this form and fill the Measured section.
-Do NOT attach game files, saves, or account data. Redact usernames/absolute personal paths from logs before pasting.
+Do NOT attach game files, saves, account data, or shader-replace binaries. Redact usernames and absolute personal paths from logs before pasting.
 -->
 
 ## Summary
@@ -25,7 +24,7 @@ Do NOT attach game files, saves, or account data. Redact usernames/absolute pers
 - Overclock applied? (core/mem MHz and fan %, or "stock"):
 
 ## Build identity (required)
-- Repo release/tag used (e.g. v1.0.0-3453F708):
+- Repo release/tag used (current: v1.1.0-D5D62267; previous: v1.0.0-3453F708):
 - vodka.exe SHA256 matches SHA256SUMS.txt? (yes/no - see README "Verify your download"):
 - Did you run Prepare-GTX1060.ps1 to completion (20-45 min)?
 - Launch command used (note any -Game / -GameExe overrides; folder names only, no personal paths):
