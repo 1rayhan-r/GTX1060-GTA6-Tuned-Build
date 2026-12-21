@@ -2,13 +2,13 @@
 
 A community-tuned configuration for running your own copy of the game on an **NVIDIA GTX 1060 6 GB** (Pascal, CC 6.1, no mesh-shader hardware), built from matched A/B testing on the exact hardware.
 
-Current release: **v1.1.0-D5D62267** (diagnostic base with thinning step-down and async logging, same tuned profile). Previous release: v1.0.0-3453F708. This is an unofficial community project and is not affiliated with Rockstar, Take-Two, Microsoft, NVIDIA, AMD, or the upstream VODKA projects.
+Current release: **v1.1.0-D5D62267**, a diagnostic follow-up with thinning step-down and async logging. It has **not** been shown faster than v1.0.0 and is not a verified lasting flicker fix. The most recent build with a matched FPS result is **v1.0.0-3453F708** (23.1 FPS vs about 18.5 FPS stock in the matched lot); choose that release if you prioritize demonstrated performance. This is an unofficial community project and is not affiliated with Rockstar, Take-Two, Microsoft, NVIDIA, AMD, or the upstream VODKA projects.
 
 ## Quick start
 
 You need your own copy of the game. This repo contains no game files.
 
-1. Download `vodka.exe` from the [v1.1.0-D5D62267 release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.1.0-D5D62267) and place it next to the scripts in this folder (SHA256 `D5D6226745E9AFD88FCCA7B5A81B0B6C21203AC891937A609FFE34566EB59E6A`).
+1. Choose the [v1.1.0-D5D62267 diagnostic release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.1.0-D5D62267) or the [v1.0.0-3453F708 matched-performance release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.0.0-3453F708). Download both `vodka.exe` and that release's attached `SHA256SUMS.txt`, then place them next to the scripts. Do not bypass the launcher hash check to switch builds.
 2. One-time shader cache build (20-45 min): `powershell -ExecutionPolicy Bypass -File .\Prepare-GTX1060.ps1` (pass `-Game <folder>` if your game is not in `C:\Games\GTA6.Xbox.v1.0.2.1`). It reports free RAM and disk but imposes no resource cutoff; the build is resumable with Ctrl+C. The shader cache can use roughly 5-10 GB, so leave room for it.
 3. Play: `powershell -ExecutionPolicy Bypass -File .\Launch-GTX1060-Tuned.ps1` (pass `-GameExe <path>` if needed). The launcher verifies `vodka.exe` against `SHA256SUMS.txt`, asks windowed apps on a fixed idle list to close gracefully, applies the tuned profile, and starts `vodka.exe`. Add `-CheckOnly` to run all preflight checks without launching, `-SkipFreeIdle` to leave other apps open, or `-SkipHashCheck` to use a different build.
 
@@ -16,7 +16,7 @@ The launcher uses the bundled profile in `profile\7952987A`; saves and settings 
 
 ## Measured results
 
-Measured on a **GTX 1060 6GB**, driver 582.78, MSI Afterburner +153 MHz core / +301 MHz memory at fan 100%, on a 6-core/12-thread AVX2 CPU with 16 GB RAM and an SSD-resident cache. The numbers below were measured on the **v1.0.0-3453F708** tuned build; v1.1.0-D5D62267 keeps the same tuned profile and adds the diagnostic improvements listed in [CHANGELOG.md](CHANGELOG.md) (720 s long-drive evidence: logger-thread stall max 9.3 ms vs 37.4 ms, thinning steps back down, zero device removals/order violations). v1.1.0 has not been separately benchmarked for a new FPS claim.
+Measured on a **GTX 1060 6GB**, driver 582.78, MSI Afterburner +153 MHz core / +301 MHz memory at fan 100%, on a 6-core/12-thread AVX2 CPU with 16 GB RAM and an SSD-resident cache. The numbers below were measured on **v1.0.0-3453F708**. v1.1.0-D5D62267 keeps the tuned profile and adds the diagnostic changes listed in [CHANGELOG.md](CHANGELOG.md); its exploratory 720 s run showed a logger-thread stall reduction, a thinning step-down, and zero device removals/order violations. A later confirmation run hit the RAM cutoff, so v1.1.0 has no matched FPS result and does not establish a lasting flicker fix.
 
 | Scene | Stock | v1.0.0 tuned build |
 |---|---|---|

@@ -1,9 +1,10 @@
 # Changelog
 
-## v1.1.0-D5D62267 (2026-12-17) - thinning step-down + async logging adopted
+## v1.1.0-D5D62267 (2026-12-17) - diagnostic follow-up published; FPS status unverified
 
 - Exe `D5D6226745E9AFD88FCCA7B5A81B0B6C21203AC891937A609FFE34566EB59E6A`: diagnostic build (thinning step-down #6865 parts 2+3, snapshot-only intervals logging, prep-measurement #6872) on the 3453F708 base. Pager-yield pinned OFF via `LARP_REFUSAL_PARK=1`; recycle/flights/poll features present but env-off by default in this launcher.
-- Evidence (720s LONG drive): intervals burst stall eliminated from present thread (max 9.3 ms on logger thread vs 37.4 ms before), thinning levels step back down (level 1 seen after level 2), no_room 1,606 at 720s, zero device removals/order violations.
+- Exploratory 720s OFF run: intervals burst stall max 9.3 ms on the logger thread vs 37.4 ms before; level 1 was seen after level 2; no_room 1,606 at 720s; zero device removals/order violations. These observations did not establish an FPS gain or a lasting flicker fix.
+- The later confirmation run stopped at the RAM cutoff (0.228 GiB free). Personal play reverted to the SHA-verified v1.0.0-3453F708 build. The public v1.1.0 asset remains available as a diagnostic follow-up, not as a proven faster replacement.
 - First launch with this exe retranslates shaders for the new identity (several minutes of loading/hitches is normal).
 
 ## Unreleased - tested since v1.0.0, nothing else adopted yet
@@ -12,7 +13,7 @@
 - Official PascalVODKA v0.9.16 package SHA-256 verified and launched into the game world on the GTX 1060 using an isolated save copy. This was a gameplay smoke test, not a matched comparison; no performance result is attributed to it and the public release remains v1.1.0-D5D62267.
 - Compaction-skip, pager yield-not-park, FSR Balanced, kept-mips 64: all matched-A/B tested on the GTX 1060 and rejected (see commit history / docs in repo issues).
 - Texture-thread sharding falsified (zero deferred/drain work in drive profiling).
-- Diagnostic build (async logging + prep measurement + thinning step-down + input poll + flights cap + recycle) compiled and unit-tested; long-run verdicts pending.
+- Diagnostic build (async logging + prep measurement + thinning step-down + input poll + flights cap + recycle) compiled and unit-tested. Its long-run confirmation was cut off for RAM pressure; no performance or lasting-stability verdict was reached.
 
 ## v1.0.0-3453F708 (2026-12-14) - best measured GTX 1060 6GB build
 
