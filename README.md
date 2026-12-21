@@ -9,7 +9,7 @@ Current release: **v1.1.0-D5D62267** (diagnostic base with thinning step-down an
 You need your own copy of the game. This repo contains no game files.
 
 1. Download `vodka.exe` from the [v1.1.0-D5D62267 release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.1.0-D5D62267) and place it next to the scripts in this folder (SHA256 `D5D6226745E9AFD88FCCA7B5A81B0B6C21203AC891937A609FFE34566EB59E6A`).
-2. One-time shader cache build (20-45 min): `powershell -ExecutionPolicy Bypass -File .\Prepare-GTX1060.ps1` (pass `-Game <folder>` if your game is not in `C:\Games\GTA6.Xbox.v1.0.2.1`). The script checks for at least 10 GiB free on the repo drive and 2 GiB free RAM first; it is resumable with Ctrl+C.
+2. One-time shader cache build (20-45 min): `powershell -ExecutionPolicy Bypass -File .\Prepare-GTX1060.ps1` (pass `-Game <folder>` if your game is not in `C:\Games\GTA6.Xbox.v1.0.2.1`). It reports free RAM and disk but imposes no resource cutoff; the build is resumable with Ctrl+C. The shader cache can use roughly 5-10 GB, so leave room for it.
 3. Play: `powershell -ExecutionPolicy Bypass -File .\Launch-GTX1060-Tuned.ps1` (pass `-GameExe <path>` if needed). The launcher verifies `vodka.exe` against `SHA256SUMS.txt`, asks windowed apps on a fixed idle list to close gracefully, applies the tuned profile, and starts `vodka.exe`. Add `-CheckOnly` to run all preflight checks without launching, `-SkipFreeIdle` to leave other apps open, or `-SkipHashCheck` to use a different build.
 
 The launcher uses the bundled profile in `profile\7952987A`; saves and settings land under `profile\7952987A\saves` and `profile\7952987A` - back that folder up before changing settings. On the first launch of v1.1.0 the shaders are retranslated for the new build identity: several minutes of loading and hitches is normal.
@@ -66,7 +66,7 @@ Build lineage:
 
 - Windows 10/11 (64-bit), a GTX 10-series card with 6 GB VRAM (tuned and tested on a GTX 1060 6GB, driver 582.78), 16 GB RAM recommended.
 - Your own copy of the game (this repo contains no game files; the installed game is about 209 GB).
-- At least ~40 GB free on the cache drive beyond the game/OS/pagefile: the shader cache build needs roughly 5-10 GB and is not auto-pruned (Prepare requires at least 10 GiB free), and the launcher caps the dstorage store at 4 GB (`LARP_DSTORAGE_CACHE_GB=4`). An SSD for the cache/run folder is strongly recommended.
+- Plan for about 40 GB free on the cache drive beyond the game/OS/pagefile: the shader cache build can use roughly 5-10 GB and is not auto-pruned, and the launcher caps the dstorage store at 4 GB (`LARP_DSTORAGE_CACHE_GB=4`). Prepare reports free space but does not block on it. An SSD for the cache/run folder is strongly recommended.
 - Windows PowerShell 5.1 or later (included with Windows). No installer, no admin rights, and no network access is used by the scripts.
 
 ## Troubleshooting
@@ -74,7 +74,7 @@ Build lineage:
 - `ABORT: vodka.exe SHA256 mismatch` - re-download `vodka.exe` from the [v1.1.0-D5D62267 release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.1.0-D5D62267); if you intentionally use another build, pass `-SkipHashCheck`.
 - `ABORT: cache empty` - run `.\Prepare-GTX1060.ps1` once, then launch again.
 - `ABORT: runtime already running` - close the existing game instance first (double-launch is blocked to protect your saves).
-- Prepare aborts on free space or RAM - free space on the repo drive (needs 10 GiB free) or close background apps so at least 2 GiB RAM is free, then rerun; Prepare is resumable.
+- Prepare has no automatic RAM or disk cutoff. If it fails because storage is exhausted, free space and rerun; it is resumable.
 - `vodka.exe` is unsigned, so Windows may show an "unknown publisher" prompt. Only download it from the release link above and confirm the SHA256 first.
 - Logs are written to `logs\run-<timestamp>.stderr.log` next to the launcher; the monitor writes telemetry CSVs there too (`logs\telemetry-<timestamp>.csv`). Settings messages in the log (e.g. ignored ini values) show exactly what was applied. `logs\launch-abort.log` records blocked double launches.
 - The monitor works without `nvidia-smi` on PATH; GPU columns are left blank and CPU/RAM/disk telemetry still logs.

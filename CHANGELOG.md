@@ -8,7 +8,8 @@
 
 ## Unreleased - tested since v1.0.0, nothing else adopted yet
 
-- PascalVODKA v0.9.0 (upstream latest): measured worse on GTX 1060 6GB (early prep 17.2 ms vs 12.6 ms, thins to level 4); not adopted.
+- Removed Prepare's automatic free-RAM and free-disk cutoffs at the user's request; it still reports both values and remains resumable. The launcher continues to verify the executable and prevent a second runtime from using the profile.
+- Official PascalVODKA v0.9.16 package SHA-256 verified and launched into the game world on the GTX 1060 using an isolated save copy. This was a gameplay smoke test, not a matched comparison; no performance result is attributed to it and the public release remains v1.1.0-D5D62267.
 - Compaction-skip, pager yield-not-park, FSR Balanced, kept-mips 64: all matched-A/B tested on the GTX 1060 and rejected (see commit history / docs in repo issues).
 - Texture-thread sharding falsified (zero deferred/drain work in drive profiling).
 - Diagnostic build (async logging + prep measurement + thinning step-down + input poll + flights cap + recycle) compiled and unit-tested; long-run verdicts pending.

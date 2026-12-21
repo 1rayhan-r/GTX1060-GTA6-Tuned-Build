@@ -11,14 +11,10 @@ if ($running) { Write-Host 'ABORT: close the game first, then rerun. Prepare is 
 $driveLetter = [IO.Path]::GetPathRoot((Resolve-Path -LiteralPath $Root).Path).TrimEnd('\')
 if ($driveLetter -match '^[A-Za-z]:$') {
     $disk = Get-CimInstance Win32_LogicalDisk -Filter ("DeviceID='" + $driveLetter + "'") -ErrorAction SilentlyContinue
-    if ($disk -and [double]$disk.FreeSpace -lt 10GB) {
-        Write-Host ('ABORT: less than 10 GiB free on ' + $driveLetter + ' - free some space first (the shader cache needs roughly 5-10 GB).')
-        exit 3
-    }
+    if ($disk) { Write-Host ('freeDisk_GiB=' + [math]::Round([double]$disk.FreeSpace / 1GB, 2)) }
 }
 $freeGiB = [math]::Round(((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB), 2)
-Write-Host ('freeRAM_GB=' + $freeGiB)
-if ($freeGiB -lt 2.0) { Write-Host 'ABORT: free RAM < 2 GiB - free idle resources first.'; exit 3 }
+Write-Host ('freeRAM_GiB=' + $freeGiB + ' (informational; no RAM or disk cutoff)')
 $env:LARP_CACHE_DIR = Join-Path $Root 'cache'
 $env:LARP_FSR_PATH = Join-Path $Root 'fsr'
 $env:LARP_AGILITY = '0'

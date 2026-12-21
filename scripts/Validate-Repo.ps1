@@ -158,7 +158,9 @@ Check ($launch.Contains('SHA256SUMS.txt') -and $launch.Contains('vodka.exe SHA25
 Check ($launch.Contains('runtime already running')) 'launcher blocks double launches'
 Check ($launch.Contains('Free-IdleBeforeRun.ps1')) 'launcher invokes scripts/Free-IdleBeforeRun.ps1'
 Check ($prepare.Contains('prepare-shaders') -and $prepare.Contains('--pipelines')) 'Prepare runs vodka.exe prepare-shaders --pipelines'
-Check ($prepare.Contains('10GB') -and $prepare.Contains('2.0')) 'Prepare checks free disk (10 GiB) and free RAM (2 GiB)'
+Check ($prepare.Contains('informational; no RAM or disk cutoff') -and
+    -not $prepare.Contains('ABORT: less than 10 GiB') -and
+    -not $prepare.Contains('ABORT: free RAM < 2 GiB')) 'Prepare reports resources without RAM or disk cutoffs'
 Check ($monitor.Contains('Refusing to monitor a PID that is not this runtime executable')) 'Monitor verifies the PID belongs to this folder vodka.exe'
 Check ($monitor.Contains('never stops') -eq $false -and $monitor.Contains('Stop-Process') -eq $false -and $monitor.Contains('Kill()') -eq $false) 'Monitor never stops or kills the process'
 Check ($readme.Contains('Never force-kills') -eq $false -or $readme.Contains('never force-kills')) 'README documents graceful-only idle cleanup'
