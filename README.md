@@ -102,7 +102,7 @@ Build lineage:
 | `vodka.exe` (Release asset, not in git) | The tuned build itself - verified against `SHA256SUMS.txt` by the launcher |
 | `SHA256SUMS.txt` | SHA256 checksum for the release `vodka.exe` (also attached to the release) |
 | `Launch-GTX1060-Tuned.ps1` | One-click launcher (hash check, optional idle cleanup, applies profile, blocks double-launch; `-CheckOnly` for preflight only) |
-| `Prepare-GTX1060.ps1` | One-time shader cache build (20-45 min, ~5-10 GB; checks free disk/RAM) |
+| `Prepare-GTX1060.ps1` | One-time shader cache build (20-45 min, ~5-10 GB; reports free disk/RAM without cutoffs) |
 | `profile/7952987A/settings.ini` | Tuned graphics profile (93 settings) |
 | `ambient-live.txt` | Ambient tuning + 34-hash tree skip list |
 | `shader-replace/` | 168 shader replacement files used by this profile |
