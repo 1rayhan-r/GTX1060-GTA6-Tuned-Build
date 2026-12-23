@@ -14,6 +14,8 @@ You need your own copy of the game. This repo contains no game files.
 
 The launcher uses the bundled profile in `profile\7952987A`; saves and settings land under `profile\7952987A\saves` and `profile\7952987A` - back that folder up before changing settings. On the first launch of v1.1.0 the shaders are retranslated for the new build identity: several minutes of loading and hitches is normal.
 
+Before launching, the script compares the copy with the original save files and checks that the originals did not change during the copy. If verification fails, the launcher stops without starting the game.
+
 ## Measured results
 
 Measured on a **GTX 1060 6GB**, driver 582.78, MSI Afterburner +153 MHz core / +301 MHz memory at fan 100%, on a 6-core/12-thread AVX2 CPU with 16 GB RAM and an SSD-resident cache. The numbers below were measured on **v1.0.0-3453F708**. v1.1.0-D5D62267 keeps the tuned profile and adds the diagnostic changes listed in [CHANGELOG.md](CHANGELOG.md); its exploratory 720 s run showed a logger-thread stall reduction, a thinning step-down, and zero device removals/order violations. A later confirmation run hit the RAM cutoff, so v1.1.0 has no matched FPS result and does not establish a lasting flicker fix.

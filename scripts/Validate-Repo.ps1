@@ -158,6 +158,7 @@ Check ($launch.Contains('SHA256SUMS.txt') -and $launch.Contains('vodka.exe SHA25
 Check ($launch.Contains('runtime already running')) 'launcher blocks double launches'
 Check ($launch.Contains('Free-IdleBeforeRun.ps1')) 'launcher invokes scripts/Free-IdleBeforeRun.ps1'
 Check ($launch.Contains('Save backup:') -and $launch.Contains('$saveBackup') -and $launch.Contains('[IO.File]::WriteAllLines($manifestPath')) 'launcher backs up saves with a SHA256 manifest before launch'
+Check ($launch.Contains('Compare-Object $sourceBefore $manifestLines -CaseSensitive') -and $launch.Contains('Compare-Object $sourceBefore $sourceAfter -CaseSensitive')) 'launcher verifies backup contents and detects source changes during copying'
 $freeIdle = Get-RepoText 'scripts/Free-IdleBeforeRun.ps1'
 Check ($freeIdle.Contains('WriteAllLines($report') -and $freeIdle.Contains('preflight-free-')) 'Free-IdleBeforeRun writes its report file'
 Check ($readme.Contains('backups\saves-<timestamp>') -and $readme.Contains('backups\saves-<timestamp>.sha256')) 'README documents automatic save backup'

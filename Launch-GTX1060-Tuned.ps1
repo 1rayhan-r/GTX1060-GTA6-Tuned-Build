@@ -42,19 +42,31 @@ $PsExe = 'C:\Windows\System32\WindowsPowerShell\v1.0\powershell.exe'
 $profileDir = Join-Path $Root 'profile'
 New-Item -ItemType Directory -Force -Path (Join-Path $profileDir '7952987A\saves'),(Join-Path $profileDir '7952987A\storage'),(Join-Path $profileDir '7952987A\temp'),(Join-Path $Root 'logs') | Out-Null
 # Back up existing saves with a SHA256 manifest before the runtime can write to them.
+function Get-SaveManifest([string]$Directory) {
+    $prefixLength = $Directory.TrimEnd('\').Length + 1
+    Get-ChildItem -LiteralPath $Directory -File -Recurse -Force | ForEach-Object {
+        $_.FullName.Substring($prefixLength) + '  ' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash
+    } | Sort-Object
+}
+
 $saveSource = Join-Path $profileDir '7952987A\saves'
 $backupDir = Join-Path $Root 'backups'
 $saveBackup = Join-Path $backupDir ('saves-' + $RunId)
-New-Item -ItemType Directory -Force -Path $saveBackup | Out-Null
-foreach ($item in @(Get-ChildItem -LiteralPath $saveSource -Force -ErrorAction SilentlyContinue)) {
+New-Item -ItemType Directory -Force -Path $backupDir | Out-Null
+New-Item -ItemType Directory -Path $saveBackup | Out-Null
+$sourceBefore = @(Get-SaveManifest $saveSource)
+foreach ($item in Get-ChildItem -LiteralPath $saveSource -Force) {
     Copy-Item -LiteralPath $item.FullName -Destination $saveBackup -Recurse -Force
 }
-$backupFiles = @(Get-ChildItem -LiteralPath $saveBackup -File -Recurse -Force -ErrorAction SilentlyContinue)
-$backupAbs = (Resolve-Path -LiteralPath $saveBackup).Path.TrimEnd('\')
+$manifestLines = @(Get-SaveManifest $saveBackup)
+$sourceAfter = @(Get-SaveManifest $saveSource)
+if ((Compare-Object $sourceBefore $manifestLines -CaseSensitive) -or
+    (Compare-Object $sourceBefore $sourceAfter -CaseSensitive)) {
+    throw 'Save backup did not verify. Launch canceled; the original saves were left in place.'
+}
 $manifestPath = Join-Path $backupDir ('saves-' + $RunId + '.sha256')
-$manifestLines = @($backupFiles | ForEach-Object { $_.FullName.Substring($backupAbs.Length).TrimStart('\') + '  ' + (Get-FileHash -LiteralPath $_.FullName -Algorithm SHA256).Hash })
-[IO.File]::WriteAllLines($manifestPath, [string[]]$manifestLines, (New-Object System.Text.ASCIIEncoding))
-Write-Host ('Save backup: ' + $saveBackup + ' (' + $backupFiles.Count + ' files; manifest ' + $manifestPath + ')')
+[IO.File]::WriteAllLines($manifestPath, [string[]]$manifestLines, (New-Object System.Text.UTF8Encoding($false)))
+Write-Host ('Save backup: ' + $saveBackup + ' (' + $manifestLines.Count + ' verified files; manifest ' + $manifestPath + ')')
 if (-not $SkipFreeIdle) {
     $freeIdle = Join-Path $Root 'scripts\Free-IdleBeforeRun.ps1'
     if (Test-Path -LiteralPath $freeIdle -PathType Leaf) {

@@ -9,6 +9,7 @@
 
 ## Unreleased - tested since v1.0.0, nothing else adopted yet
 
+- The launcher compares SHA-256 manifests of the original and copied saves before starting the game, and aborts if the original save set changes during the copy. Manifests preserve non-ASCII filenames.
 - Removed Prepare's automatic free-RAM and free-disk cutoffs at the user's request; it still reports both values and remains resumable. The launcher continues to verify the executable and prevent a second runtime from using the profile.
 - Official PascalVODKA v0.9.16 release package downloaded and its SHA-256 recorded; no verified gameplay or performance result is attributed to it, and the public release remains v1.1.0-D5D62267.
 - Public tooling: `Launch-GTX1060-Tuned.ps1` now copies `profile\7952987A\saves` to `backups\saves-<timestamp>` with a SHA-256 manifest before each launch; `scripts\Free-IdleBeforeRun.ps1` now writes its report to `logs\preflight-free-<timestamp>.txt` as documented; `.gitignore` excludes `backups/`.
