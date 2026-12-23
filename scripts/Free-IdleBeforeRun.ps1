@@ -10,34 +10,45 @@ $ts = Get-Date -Format 'yyyyMMdd-HHmmss'
 $logDir = Join-Path $PSScriptRoot '..\logs'
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $report = Join-Path $logDir ('preflight-free-' + $ts + '.txt')
+$script:lines = New-Object System.Collections.Generic.List[string]
+function Say([string]$text) {
+  Write-Host $text
+  $script:lines.Add([string]$text)
+}
 function Snapshot($label) {
   $os = Get-CimInstance Win32_OperatingSystem
   $free = [math]::Round($os.FreePhysicalMemory / 1MB, 2)
   $gpu = (& nvidia-smi --query-gpu=memory.used,memory.free,utilization.gpu,temperature.gpu --format=csv,noheader 2>$null | Out-String).Trim()
   $top = Get-Process | Group-Object ProcessName | ForEach-Object { [pscustomobject]@{Name=$_.Name; WS_MB=[math]::Round((($_.Group | Measure-Object WorkingSet64 -Sum).Sum)/1MB,0); Count=$_.Count} } | Sort-Object WS_MB -Descending | Select-Object -First 12
-  Write-Host ('[' + $label + '] freeRAM_GB=' + $free + ' gpu=[' + $gpu + ']')
-  $top | Format-Table -AutoSize | Out-String | Write-Host
+  Say ('[' + $label + '] freeRAM_GB=' + $free + ' gpu=[' + $gpu + ']')
+  $table = ($top | Format-Table -AutoSize | Out-String).TrimEnd()
+  if ($table) { Say $table }
   return $free
 }
-Write-Output '=== BEFORE ==='
+Say '=== BEFORE ==='
 $before = Snapshot 'before'
 $closed = @()
 foreach ($name in $Names) {
   $all = @(Get-Process -Name $name -ErrorAction SilentlyContinue)
-  Write-Host ($name + '_processes=' + $all.Count)
-  $all | Select-Object Id, MainWindowHandle, MainWindowTitle | Format-Table -AutoSize | Out-String | Write-Host
+  Say ($name + '_processes=' + $all.Count)
+  if ($all.Count -gt 0) {
+    $table = ($all | Select-Object Id, MainWindowHandle, MainWindowTitle | Format-Table -AutoSize | Out-String).TrimEnd()
+    if ($table) { Say $table }
+  }
   $procs = @($all | Where-Object { $_.MainWindowHandle -ne 0 })
   foreach ($p in $procs) {
     $requested = $false
     if (-not $WhatIfOnly) {
       try { $requested = [bool]$p.CloseMainWindow() } catch { $requested = $false }
     }
-    Write-Host ('graceful close (CloseMainWindow) ' + $name + ' pid=' + $p.Id + ' handle=' + $p.MainWindowHandle + ' title=' + $p.MainWindowTitle + ' WhatIfOnly=' + [bool]$WhatIfOnly + ' requested=' + $requested)
+    Say ('graceful close (CloseMainWindow) ' + $name + ' pid=' + $p.Id + ' handle=' + $p.MainWindowHandle + ' title=' + $p.MainWindowTitle + ' WhatIfOnly=' + [bool]$WhatIfOnly + ' requested=' + $requested)
     if ($requested) { $closed += $name }
   }
 }
 if ($closed.Count -gt 0) { Start-Sleep -Seconds 6 }
-Write-Output '=== AFTER ==='
+Say '=== AFTER ==='
 $after = Snapshot 'after'
-Write-Output ('closed=' + ($closed -join ',') + ' freeRAM_delta_GB=' + [math]::Round($after - $before, 2))
-Write-Output ('report_dir=' + $logDir + ' (rerun with -WhatIfOnly to preview; run before each launch)')
+Say ('closed=' + ($closed -join ',') + ' freeRAM_delta_GB=' + [math]::Round($after - $before, 2))
+Say ('report=' + $report)
+[IO.File]::WriteAllLines($report, $script:lines, (New-Object System.Text.UTF8Encoding($false)))
+Write-Output ('report=' + $report)

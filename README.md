@@ -10,7 +10,7 @@ You need your own copy of the game. This repo contains no game files.
 
 1. Choose the [v1.1.0-D5D62267 diagnostic release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.1.0-D5D62267) or the [v1.0.0-3453F708 matched-performance release](https://github.com/1rayhan-r/GTX1060-GTA6-Tuned-Build/releases/tag/v1.0.0-3453F708). Download both `vodka.exe` and that release's attached `SHA256SUMS.txt`, then place them next to the scripts. Do not bypass the launcher hash check to switch builds.
 2. One-time shader cache build (20-45 min): `powershell -ExecutionPolicy Bypass -File .\Prepare-GTX1060.ps1` (pass `-Game <folder>` if your game is not in `C:\Games\GTA6.Xbox.v1.0.2.1`). It reports free RAM and disk but imposes no resource cutoff; the build is resumable with Ctrl+C. The shader cache can use roughly 5-10 GB, so leave room for it.
-3. Play: `powershell -ExecutionPolicy Bypass -File .\Launch-GTX1060-Tuned.ps1` (pass `-GameExe <path>` if needed). The launcher verifies `vodka.exe` against `SHA256SUMS.txt`, asks windowed apps on a fixed idle list to close gracefully, applies the tuned profile, and starts `vodka.exe`. Add `-CheckOnly` to run all preflight checks without launching, `-SkipFreeIdle` to leave other apps open, or `-SkipHashCheck` to use a different build.
+3. Play: `powershell -ExecutionPolicy Bypass -File .\Launch-GTX1060-Tuned.ps1` (pass `-GameExe <path>` if needed). The launcher verifies `vodka.exe` against `SHA256SUMS.txt`, asks windowed apps on a fixed idle list to close gracefully, applies the tuned profile, and starts `vodka.exe`. Add `-CheckOnly` to run all preflight checks without launching, `-SkipFreeIdle` to leave other apps open, or `-SkipHashCheck` to use a different build. Before starting the game, the launcher copies `profile\7952987A\saves` to `backups\saves-<timestamp>` and writes a `backups\saves-<timestamp>.sha256` manifest, so you can restore the previous saves if a run goes wrong.
 
 The launcher uses the bundled profile in `profile\7952987A`; saves and settings land under `profile\7952987A\saves` and `profile\7952987A` - back that folder up before changing settings. On the first launch of v1.1.0 the shaders are retranslated for the new build identity: several minutes of loading and hitches is normal.
 
@@ -23,7 +23,7 @@ Measured on a **GTX 1060 6GB**, driver 582.78, MSI Afterburner +153 MHz core / +
 | Stationary lot (matched draws band) | ~18.5 FPS | **23.1 FPS** |
 | Live play (trailer/yard, on foot) | - | ~20-27 FPS |
 
-"Stock" = the same exe with its default profile at 100% traffic in the matched lot scene; figures are matched-scene medians (draws 4500-5500 band). Zero GPU device removals on v1.0.0 across ~5.5 h of cap128 testing.
+"Stock" = the same exe with its default profile at 100% traffic in the matched lot scene; figures are matched-scene medians (draws 4500-5500 band). Zero GPU device removals on v1.0.0 across ~5.5 h of cap128 testing. A later long session on v1.0.0 ended after about 110 minutes with an invalid-read crash (not a device removal); the cause was not established, so restart between long sessions.
 
 **Performance expectations:** results depend heavily on CPU, RAM, storage speed, thermals, and background load. Expect similar numbers only with comparable hardware and a clean background; a stock-clocked card will be somewhat lower, and a weaker CPU or HDD cache will hitch more. Stronger GPUs will generally exceed these numbers, but this profile is tuned specifically for 6 GB VRAM - on larger cards, raise `--card-budget`/`--stream-budget` and resolution for more headroom. Graphics are deliberately low-end (720p FSR, low LODs) while keeping real shadows, NPCs, vehicles and water reflections.
 
@@ -56,6 +56,8 @@ Unofficial community tuning for the PascalVODKA fork of VODKA. Base projects:
 - PascalVODKA: https://github.com/CheatoOfficial/pascalvodka (build fork: https://github.com/1rayhan-r/pascalvodka)
 - VODKA upstream: https://github.com/skuza-oss/vodka
 - GTX 10 support pack: https://github.com/cicicitroen/pascal-gtx10
+
+**Upstream access notice (2026-12-22):** the `CheatoOfficial/pascalvodka` and `1rayhan-r/pascalvodka` GitHub repositories became unavailable (HTTP 451) following a DMCA takedown request. This repo hosts no game files and no upstream source; it packages the tuned profile, scripts, gallery captures and a prebuilt executable for users who supply their own game copy.
 
 Build lineage:
 
@@ -134,7 +136,8 @@ The launcher does this check automatically before every run (skip with `-SkipHas
 
 ## Known issues on GTX 10-series 6 GB
 
-- Long sessions can decay (memory thinning at level 2, occasional 500 ms+ hitch spikes, RAM pressure). If it gets bad, restart the game - a fresh process restores performance.
+- **D3D12 device-removal crashes (2026-12-22):** on a later test build (`release 42`, exe `FA7D3581`, not this release), three long sessions on the same GTX 1060 ended with `0x887A0006` (device hung) or `0x887A0005` (device removed) after 9.5 minutes to 2 h 21 min. All three ran with Afterburner memory overclocks (4303 MHz or 4140 MHz vs 4006 MHz stock), VRAM use reached 5,090-5,456 MB against the 4,608 MB budget, and free RAM was tight. Stock memory clocks and lower budgets (`--stream-budget 1800 --card-budget 4096`) were applied for validation, but no stability or FPS verdict exists yet. If you hit device removal: restore stock clocks, close background apps, restart the game, and attach `logs\run-*.stderr.log` to an issue.
+- Long sessions can decay (memory thinning at level 2, occasional 500 ms+ hitch spikes, RAM pressure). If it gets bad, restart the game - a fresh process restores performance. Each launcher run backs up saves to `backups\saves-<timestamp>` first.
 - The image is soft by design: internal render is 640x368 upscaled to 720p for FPS. Sharpening is 0 to avoid sparkle; do not enable frame generation on GP106.
 - Free RAM dips below 1 GB during the load ramp even on a clean system - close other apps before playing, or let the launcher run `scripts\Free-IdleBeforeRun.ps1` (pass `-SkipFreeIdle` to skip).
 - Exposure uses only the title's discrete steps (-0.75 here); arbitrary values are silently ignored by the game.

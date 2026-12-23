@@ -157,6 +157,10 @@ foreach ($sw in @('-SkipHashCheck', '-SkipFreeIdle', '-CheckOnly')) {
 Check ($launch.Contains('SHA256SUMS.txt') -and $launch.Contains('vodka.exe SHA256 mismatch')) 'launcher verifies vodka.exe against SHA256SUMS.txt'
 Check ($launch.Contains('runtime already running')) 'launcher blocks double launches'
 Check ($launch.Contains('Free-IdleBeforeRun.ps1')) 'launcher invokes scripts/Free-IdleBeforeRun.ps1'
+Check ($launch.Contains('Save backup:') -and $launch.Contains('$saveBackup') -and $launch.Contains('[IO.File]::WriteAllLines($manifestPath')) 'launcher backs up saves with a SHA256 manifest before launch'
+$freeIdle = Get-RepoText 'scripts/Free-IdleBeforeRun.ps1'
+Check ($freeIdle.Contains('WriteAllLines($report') -and $freeIdle.Contains('preflight-free-')) 'Free-IdleBeforeRun writes its report file'
+Check ($readme.Contains('backups\saves-<timestamp>') -and $readme.Contains('backups\saves-<timestamp>.sha256')) 'README documents automatic save backup'
 Check ($prepare.Contains('prepare-shaders') -and $prepare.Contains('--pipelines')) 'Prepare runs vodka.exe prepare-shaders --pipelines'
 Check ($prepare.Contains('informational; no RAM or disk cutoff') -and
     -not $prepare.Contains('ABORT: less than 10 GiB') -and
@@ -196,7 +200,7 @@ if (Test-Path -LiteralPath $gitDir) {
     Check ($LASTEXITCODE -eq 0 -and $tracked.Count -gt 0) 'git ls-files succeeded'
     Check (@($tracked | Where-Object { $_ -match '^(vodka\.exe|cache/|logs/|profile/7952987A/(saves|storage|temp)/)' }).Count -eq 0) 'no runtime binaries, caches, logs or save data tracked in git'
     Check (@($tracked | Where-Object { $_ -match '\.(log|csv|exe|dll)$' -and $_ -notmatch '^fsr/amd_fidelityfx_[a-z]+_dx12\.dll$' }).Count -eq 0) 'only the three FSR runtime DLLs are tracked binaries'
-    foreach ($ignored in @('vodka.exe', 'cache/x', 'logs/x', 'profile/7952987A/saves/x', 'profile/7952987A/storage/x', 'profile/7952987A/temp/x')) {
+    foreach ($ignored in @('vodka.exe', 'cache/x', 'logs/x', 'backups/saves-test/x', 'profile/7952987A/saves/x', 'profile/7952987A/storage/x', 'profile/7952987A/temp/x')) {
         & git -C $Root check-ignore -q --no-index $ignored
         Check ($LASTEXITCODE -eq 0) ('git ignores runtime path: ' + $ignored)
     }
